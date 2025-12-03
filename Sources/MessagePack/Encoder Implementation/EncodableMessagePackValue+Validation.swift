@@ -23,10 +23,10 @@
 import Foundation
 
 extension EncodableMessagePackValue {
-   private static let maxStringUTF8ByteCount = 1<<32 - 1
-   private static let maxBinaryByteCount = 1<<32 - 1
-   private static let maxArrayElementCount = 1<<32 - 1
-   private static let maxMapElementCount = 1<<32 - 1
+   private static let maxStringUTF8ByteCount = UInt32.max
+   private static let maxBinaryByteCount = UInt32.max
+   private static let maxArrayElementCount = UInt32.max
+   private static let maxMapElementCount = UInt32.max
 
    func validateForEncoding(at codingPath: @autoclosure () -> [any CodingKey]) throws {
       switch self {

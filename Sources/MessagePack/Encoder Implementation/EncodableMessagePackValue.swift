@@ -20,7 +20,11 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 // Some rare cases are marked as `indirect` to reduce memory usage for the common cases.
 //
@@ -71,7 +75,9 @@ enum EncodableMessagePackValue {
    case uint64Array([UInt64])
    case float32Array([Float32])
    case float64Array([Float64])
+   #if canImport(CoreGraphics)
    case cgFloatArray([CGFloat])
+   #endif
    case stringArray([String])
    case dataArray([Data])
    case timestampArray([MessagePackTimestamp])
@@ -90,7 +96,9 @@ enum EncodableMessagePackValue {
    case uint64Set(Set<UInt64>)
    case float32Set(Set<Float32>)
    case float64Set(Set<Float64>)
+   #if canImport(CoreGraphics)
    case cgFloatSet(Set<CGFloat>)
+   #endif
    case stringSet(Set<String>)
    case dataSet(Set<Data>)
    case timestampSet(Set<MessagePackTimestamp>)
@@ -109,7 +117,9 @@ enum EncodableMessagePackValue {
    case stringToUInt64Map([String: UInt64])
    case stringToFloat32Map([String: Float32])
    case stringToFloat64Map([String: Float64])
+   #if canImport(CoreGraphics)
    case stringToCGFloatMap([String: CGFloat])
+   #endif
    case stringToStringMap([String: String])
    case stringToDataMap([String: Data])
    case stringToTimestampMap([String: MessagePackTimestamp])
@@ -126,7 +136,9 @@ enum EncodableMessagePackValue {
    case intToUInt64Map([Int: UInt64])
    case intToFloat32Map([Int: Float32])
    case intToFloat64Map([Int: Float64])
+   #if canImport(CoreGraphics)
    case intToCGFloatMap([Int: CGFloat])
+   #endif
    case intToStringMap([Int: String])
    case intToDataMap([Int: Data])
    case intToTimestampMap([Int: MessagePackTimestamp])

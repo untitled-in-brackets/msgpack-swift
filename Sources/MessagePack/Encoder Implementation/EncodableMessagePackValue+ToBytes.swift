@@ -20,7 +20,11 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 extension EncodableMessagePackValue {
    func encode(to messageWriter: inout MessageWriter) throws {
@@ -165,12 +169,14 @@ extension EncodableMessagePackValue {
             encode(value, to: &messageWriter)
          }
 
+      #if canImport(CoreGraphics)
       case .cgFloatArray(let array):
          encodeCount(of: array, to: &messageWriter)
 
          for value in array {
             encode(value, to: &messageWriter)
          }
+      #endif
 
       case .stringArray(let array):
          encodeCount(of: array, to: &messageWriter)
@@ -284,12 +290,14 @@ extension EncodableMessagePackValue {
             encode(value, to: &messageWriter)
          }
 
+      #if canImport(CoreGraphics)
       case .cgFloatSet(let set):
          encodeCount(of: set, to: &messageWriter)
 
          for value in set {
             encode(value, to: &messageWriter)
          }
+      #endif
 
       case .stringSet(let set):
          encodeCount(of: set, to: &messageWriter)
@@ -416,6 +424,7 @@ extension EncodableMessagePackValue {
             encode(value, to: &messageWriter)
          }
 
+      #if canImport(CoreGraphics)
       case .stringToCGFloatMap(let dictionary):
          encodeCount(of: dictionary, to: &messageWriter)
 
@@ -423,6 +432,7 @@ extension EncodableMessagePackValue {
             encode(key.utf8, to: &messageWriter)
             encode(value, to: &messageWriter)
          }
+      #endif
 
       case .stringToStringMap(let dictionary):
          encodeCount(of: dictionary, to: &messageWriter)
@@ -552,6 +562,7 @@ extension EncodableMessagePackValue {
             encode(value, to: &messageWriter)
          }
 
+      #if canImport(CoreGraphics)
       case .intToCGFloatMap(let dictionary):
          encodeCount(of: dictionary, to: &messageWriter)
 
@@ -559,6 +570,7 @@ extension EncodableMessagePackValue {
             encode(Int64(key), to: &messageWriter)
             encode(value, to: &messageWriter)
          }
+      #endif
 
       case .intToStringMap(let dictionary):
          encodeCount(of: dictionary, to: &messageWriter)

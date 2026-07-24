@@ -20,11 +20,15 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 /// Provides an interface to incrementally construct a message.
 public struct MessageWriter: ~Copyable {
-   static let initialCapacity = NSPageSize()
+   static let initialCapacity = 4096
 
    // Manually manage an unsafe mutable buffer pointer instead of using `Data`.
    // `Data` is slow to append single bytes because it always calls `memmove`
@@ -77,6 +81,10 @@ public struct MessageWriter: ~Copyable {
       precondition(writtenByteCount == byteCount, "Expected \(byteCount) byte(s) to be written but found \(writtenByteCount).")
    }
 
+   private static func roundUpToPageSize(_ size: Int, pageSize: Int = 4096) -> Int {
+      return (size + pageSize - 1) / pageSize * pageSize
+   }
+
    private mutating func increaseCapacityIfNeeded() {
       var capacity = buffer.count
       guard totalByteCount > capacity else {
@@ -84,14 +92,15 @@ public struct MessageWriter: ~Copyable {
       }
 
       capacity = max(capacity * 2, totalByteCount)
-      capacity = NSRoundUpToMultipleOfPageSize(capacity)
+      capacity = Self.roundUpToPageSize(capacity)
       precondition(totalByteCount <= capacity)
 
-      guard let newBaseAddress = realloc(buffer.baseAddress, capacity)?.assumingMemoryBound(to: UInt8.self) else {
-         fatalError("Out of memory. Cannot increase capacity of buffer.")
+      let newBuffer = UnsafeMutableBufferPointer<UInt8>.allocate(capacity: capacity)
+      if totalByteCount > 0, let oldBase = buffer.baseAddress, let newBase = newBuffer.baseAddress {
+         newBase.initialize(from: oldBase, count: totalByteCount)
       }
-      buffer = UnsafeMutableBufferPointer(start: newBaseAddress,
-                                          count: capacity)
+      buffer.deallocate()
+      buffer = newBuffer
    }
 
    // MARK: - Getting the Message

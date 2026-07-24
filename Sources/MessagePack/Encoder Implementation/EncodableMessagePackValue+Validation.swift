@@ -20,7 +20,11 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 extension EncodableMessagePackValue {
    private static let maxStringUTF8ByteCount = UInt32.max
@@ -112,8 +116,10 @@ extension EncodableMessagePackValue {
       case .float64Array(let array):
          try Self.validate(array, forEncodingAt: codingPath)
 
+      #if canImport(CoreGraphics)
       case .cgFloatArray(let array):
          try Self.validate(array, forEncodingAt: codingPath)
+      #endif
 
       case .stringArray(let array):
          try Self.validate(array, forEncodingAt: codingPath)
@@ -175,8 +181,10 @@ extension EncodableMessagePackValue {
       case .float64Set(let set):
          try Self.validate(set, forEncodingAt: codingPath)
 
+      #if canImport(CoreGraphics)
       case .cgFloatSet(let set):
          try Self.validate(set, forEncodingAt: codingPath)
+      #endif
 
       case .stringSet(let set):
          try Self.validate(set, forEncodingAt: codingPath)
@@ -290,12 +298,14 @@ extension EncodableMessagePackValue {
             try Self.validate(key.utf8, forEncodingAt: codingPath)
          }
 
+      #if canImport(CoreGraphics)
       case .stringToCGFloatMap(let dictionary):
          try Self.validate(dictionary, forEncodingAt: codingPath)
 
          for key in dictionary.keys {
             try Self.validate(key.utf8, forEncodingAt: codingPath)
          }
+      #endif
 
       case .stringToStringMap(let dictionary):
          try Self.validate(dictionary, forEncodingAt: codingPath)
@@ -360,8 +370,10 @@ extension EncodableMessagePackValue {
       case .intToFloat64Map(let dictionary):
          try Self.validate(dictionary, forEncodingAt: codingPath)
 
+      #if canImport(CoreGraphics)
       case .intToCGFloatMap(let dictionary):
          try Self.validate(dictionary, forEncodingAt: codingPath)
+      #endif
 
       case .intToStringMap(let dictionary):
          try Self.validate(dictionary, forEncodingAt: codingPath)

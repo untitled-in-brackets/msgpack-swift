@@ -20,7 +20,11 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 extension EncodableMessagePackValue {
    init?<T>(specializingCollection collection: T) {
@@ -100,8 +104,10 @@ extension EncodableMessagePackValue {
       case ObjectIdentifier(Float64.self):
          self = .float64Array(array as! [Float64])
 
+      #if canImport(CoreGraphics)
       case ObjectIdentifier(CGFloat.self):
          self = .cgFloatArray(array as! [CGFloat])
+      #endif
 
       case ObjectIdentifier(String.self):
          self = .stringArray(array as! [String])
@@ -158,8 +164,10 @@ extension EncodableMessagePackValue {
       case ObjectIdentifier(Float64.self):
          self = .float64Set(set as! Set<Float64>)
 
+      #if canImport(CoreGraphics)
       case ObjectIdentifier(CGFloat.self):
          self = .cgFloatSet(set as! Set<CGFloat>)
+      #endif
 
       case ObjectIdentifier(String.self):
          self = .stringSet(set as! Set<String>)
@@ -218,8 +226,10 @@ extension EncodableMessagePackValue {
          case ObjectIdentifier(Float64.self):
             self = .stringToFloat64Map(dictionary as! [String: Float64])
 
+         #if canImport(CoreGraphics)
          case ObjectIdentifier(CGFloat.self):
             self = .stringToCGFloatMap(dictionary as! [String: CGFloat])
+         #endif
 
          case ObjectIdentifier(String.self):
             self = .stringToStringMap(dictionary as! [String: String])
@@ -275,8 +285,10 @@ extension EncodableMessagePackValue {
          case ObjectIdentifier(Float64.self):
             self = .intToFloat64Map(dictionary as! [Int: Float64])
 
+         #if canImport(CoreGraphics)
          case ObjectIdentifier(CGFloat.self):
             self = .intToCGFloatMap(dictionary as! [Int: CGFloat])
+         #endif
 
          case ObjectIdentifier(String.self):
             self = .intToStringMap(dictionary as! [Int: String])

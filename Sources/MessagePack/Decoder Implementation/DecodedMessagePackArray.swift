@@ -20,7 +20,11 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 /// Represents an array that was decoded from MessagePack bytes.
 ///
@@ -529,11 +533,13 @@ extension DecodedMessagePackArray {
          }
          return [element]
 
+      #if canImport(CoreGraphics)
       case is CGFloat.Type:
          guard let element = CGFloat(exactly: element) else {
             return nil
          }
          return [element]
+      #endif
 
       default:
          return nil
@@ -592,8 +598,10 @@ extension DecodedMessagePackArray {
          case is Float32.Type:
             return floatingPointArray(of: Float32.self)
 
+         #if canImport(CoreGraphics)
          case is CGFloat.Type:
             return floatingPointArray(of: CGFloat.self)
+         #endif
 
          default:
             return nil
@@ -662,9 +670,11 @@ extension DecodedMessagePackArray {
    }
 
    private func floatingPointArray<T: BinaryFloatingPoint>(of elementType: T.Type) -> [T]? {
+      #if canImport(CoreGraphics)
       if elementType == CGFloat.self && CGFloat.NativeType.self == Double.self {
          return cgFloatArrayFromFloat64Array() as? [T]
       }
+      #endif
 
       var array = [T]()
       array.reserveCapacity(float64Array!.count)
@@ -679,6 +689,7 @@ extension DecodedMessagePackArray {
       return array
    }
 
+   #if canImport(CoreGraphics)
    private func cgFloatArrayFromFloat64Array() -> [CGFloat] {
       precondition(CGFloat.NativeType.self == Double.self)
 
@@ -702,6 +713,7 @@ extension DecodedMessagePackArray {
          }
       }
    }
+   #endif
 }
 
 extension DecodedMessagePackArray {

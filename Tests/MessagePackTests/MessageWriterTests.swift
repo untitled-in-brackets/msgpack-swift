@@ -116,6 +116,30 @@ class MessageWriterTests: XCTestCase {
       XCTAssertEqual(writtenBytes, Data([byte]) + Data(bytes))
    }
 
+   /// Regression: a single write larger than `initialCapacity` must grow by copying only the
+   /// already-written prefix. Copying the post-bump `totalByteCount` past the old allocation
+   /// traps with overlapping-range when the new buffer is adjacent (seen on Linux CI).
+   func testWriteBytes_singleWriteLargerThanInitialCapacity() {
+      var writer = MessageWriter()
+
+      // Seed so growth is not from an empty buffer (matches macaroon encoding with prior caveats).
+      var seed = [UInt8]()
+      for _ in 0..<100 {
+         seed.append(.random(in: .min...(.max)))
+      }
+      Self.write(seed, to: &writer)
+
+      var large = [UInt8]()
+      large.reserveCapacity(20 * 1024)
+      for _ in 0..<(20 * 1024) {
+         large.append(0x42)
+      }
+      Self.write(large, to: &writer)
+
+      let writtenBytes = writer.finish()
+      XCTAssertEqual(writtenBytes, Data(seed) + Data(large))
+   }
+
    // MARK: - Private
 
    private static func write(_ byte: UInt8, to writer: inout MessageWriter) {

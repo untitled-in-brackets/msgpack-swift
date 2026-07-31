@@ -47,10 +47,8 @@ public struct MessageWriter: ~Copyable {
    /// - SeeAlso: ``write(_:)``
    public mutating func write(byte: UInt8) {
       let writeIndex = totalByteCount
-
+      ensureCapacity(totalByteCount + 1)
       totalByteCount += 1
-      increaseCapacityIfNeeded()
-
       buffer.initializeElement(at: writeIndex, to: byte)
    }
 
@@ -62,9 +60,8 @@ public struct MessageWriter: ~Copyable {
    /// - SeeAlso: ``write(byte:)``
    public mutating func write(_ bytes: UnsafeRawBufferPointer) {
       let writeStartIndex = totalByteCount
-
+      ensureCapacity(totalByteCount + bytes.count)
       totalByteCount += bytes.count
-      increaseCapacityIfNeeded()
 
       bytes.withMemoryRebound(to: UInt8.self) { bytes in
          let writeEndIndex = buffer[writeStartIndex..<totalByteCount].initialize(fromContentsOf: bytes)
@@ -85,19 +82,27 @@ public struct MessageWriter: ~Copyable {
       return (size + pageSize - 1) / pageSize * pageSize
    }
 
-   private mutating func increaseCapacityIfNeeded() {
+   /// Grows the buffer so `needed` bytes of *logical* size can be stored.
+   ///
+   /// Must be called **before** bumping ``totalByteCount`` for a pending write. Only the
+   /// already-written prefix (`totalByteCount`) is initialized in `buffer`; copying a larger
+   /// count (as the post-`realloc` rewrite briefly did) extends past the old allocation and can
+   /// trap with `UnsafeMutablePointer.initialize overlapping range` when the new allocation sits
+   /// near the old one in address space (common on Linux allocators).
+   private mutating func ensureCapacity(_ needed: Int) {
       var capacity = buffer.count
-      guard totalByteCount > capacity else {
+      guard needed > capacity else {
          return
       }
 
-      capacity = max(capacity * 2, totalByteCount)
+      capacity = max(capacity * 2, needed)
       capacity = Self.roundUpToPageSize(capacity)
-      precondition(totalByteCount <= capacity)
+      precondition(needed <= capacity)
 
+      let initializedCount = totalByteCount
       let newBuffer = UnsafeMutableBufferPointer<UInt8>.allocate(capacity: capacity)
-      if totalByteCount > 0, let oldBase = buffer.baseAddress, let newBase = newBuffer.baseAddress {
-         newBase.initialize(from: oldBase, count: totalByteCount)
+      if initializedCount > 0, let oldBase = buffer.baseAddress, let newBase = newBuffer.baseAddress {
+         newBase.initialize(from: oldBase, count: initializedCount)
       }
       buffer.deallocate()
       buffer = newBuffer
